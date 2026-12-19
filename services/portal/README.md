@@ -21,3 +21,8 @@ uv run ruff check .     # линтер
 make revision s=portal m="create news"
 make migrate s=portal
 ```
+
+## Документация
+
+Подробное описание сервиса — в [docs/index.md](docs/index.md); журнал изменений документации —
+в [docs/log.md](docs/log.md).
