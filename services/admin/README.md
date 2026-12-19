@@ -15,3 +15,9 @@ uv run ruff check .     # линтер
 make revision s=admin m="create settings"
 make migrate s=admin
 ```
+
+## Документация
+
+Оглавление — [docs/index.md](docs/index.md): архитектура и вход через Keycloak, маршруты (API),
+страницы и шаблоны, запуск и настройка, база и миграции, тесты, Docker, nginx и CI.
+Журнал изменений документации — [docs/log.md](docs/log.md).
