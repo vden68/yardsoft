@@ -6,6 +6,7 @@
       "email": "dev-admin@example.com",
       "emailVerified": true,
       "firstName": "Разработчик",
+      "lastName": "Платформы",
       "enabled": true,
       "credentials": [{ "type": "password", "value": "dev", "temporary": false }],
       "realmRoles": ["platform-admin"]
@@ -15,6 +16,7 @@
       "email": "chairman@example.com",
       "emailVerified": true,
       "firstName": "Председатель",
+      "lastName": "Правления",
       "enabled": true,
       "credentials": [{ "type": "password", "value": "dev", "temporary": false }],
       "realmRoles": ["board", "resident"]
@@ -24,6 +26,7 @@
       "email": "resident@example.com",
       "emailVerified": true,
       "firstName": "Садовод",
+      "lastName": "Участка",
       "enabled": true,
       "credentials": [{ "type": "password", "value": "dev", "temporary": false }],
       "realmRoles": ["resident"]

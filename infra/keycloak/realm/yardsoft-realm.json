@@ -3,7 +3,10 @@
   "enabled": true,
   "displayName": "Yardsoft",
   "internationalizationEnabled": true,
-  "supportedLocales": ["ru", "en"],
+  "supportedLocales": [
+    "ru",
+    "en"
+  ],
   "defaultLocale": "ru",
   "loginWithEmailAllowed": true,
   "registrationAllowed": false,
@@ -11,17 +14,43 @@
   "sslRequired": "external",
   "roles": {
     "realm": [
-      { "name": "platform-admin", "description": "Разработчики и владельцы платформы" },
-      { "name": "board", "description": "Правление / администрация посёлка" },
-      { "name": "resident", "description": "Житель / садовод" }
+      {
+        "name": "platform-admin",
+        "description": "Разработчики и владельцы платформы"
+      },
+      {
+        "name": "board",
+        "description": "Правление / администрация посёлка"
+      },
+      {
+        "name": "resident",
+        "description": "Житель / садовод"
+      }
     ]
   },
-  "clientScopes": [
+  "clients": [
     {
-      "name": "yardsoft-roles",
-      "description": "Realm roles in the 'roles' claim",
+      "clientId": "admin",
+      "name": "Супер-админка",
+      "enabled": true,
       "protocol": "openid-connect",
-      "attributes": { "include.in.token.scope": "false" },
+      "publicClient": false,
+      "secret": "${ADMIN_OIDC_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "${PUBLIC_SCHEME}://admin.${BASE_DOMAIN}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "/auth/callback",
+        "/"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "+",
+        "pkce.code.challenge.method": "S256"
+      },
       "protocolMappers": [
         {
           "name": "realm roles",
@@ -37,24 +66,6 @@
           }
         }
       ]
-    }
-  ],
-  "clients": [
-    {
-      "clientId": "admin",
-      "name": "Супер-админка",
-      "enabled": true,
-      "protocol": "openid-connect",
-      "publicClient": false,
-      "secret": "${ADMIN_OIDC_SECRET}",
-      "standardFlowEnabled": true,
-      "directAccessGrantsEnabled": false,
-      "rootUrl": "${PUBLIC_SCHEME}://admin.${BASE_DOMAIN}",
-      "baseUrl": "/",
-      "redirectUris": ["/auth/callback", "/"],
-      "webOrigins": ["+"],
-      "attributes": { "post.logout.redirect.uris": "+", "pkce.code.challenge.method": "S256" },
-      "defaultClientScopes": ["openid", "profile", "email", "yardsoft-roles"]
     },
     {
       "clientId": "home",
@@ -67,10 +78,32 @@
       "directAccessGrantsEnabled": false,
       "rootUrl": "${PUBLIC_SCHEME}://home.${BASE_DOMAIN}",
       "baseUrl": "/",
-      "redirectUris": ["/auth/callback", "/"],
-      "webOrigins": ["+"],
-      "attributes": { "post.logout.redirect.uris": "+", "pkce.code.challenge.method": "S256" },
-      "defaultClientScopes": ["openid", "profile", "email", "yardsoft-roles"]
+      "redirectUris": [
+        "/auth/callback",
+        "/"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "+",
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
     },
     {
       "clientId": "office",
@@ -83,10 +116,32 @@
       "directAccessGrantsEnabled": false,
       "rootUrl": "${PUBLIC_SCHEME}://office.${BASE_DOMAIN}",
       "baseUrl": "/",
-      "redirectUris": ["/auth/callback", "/"],
-      "webOrigins": ["+"],
-      "attributes": { "post.logout.redirect.uris": "+", "pkce.code.challenge.method": "S256" },
-      "defaultClientScopes": ["openid", "profile", "email", "yardsoft-roles"]
+      "redirectUris": [
+        "/auth/callback",
+        "/"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "+",
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
     },
     {
       "clientId": "chat",
@@ -99,10 +154,32 @@
       "directAccessGrantsEnabled": false,
       "rootUrl": "${PUBLIC_SCHEME}://chat.${BASE_DOMAIN}",
       "baseUrl": "/",
-      "redirectUris": ["/auth/callback", "/"],
-      "webOrigins": ["+"],
-      "attributes": { "post.logout.redirect.uris": "+", "pkce.code.challenge.method": "S256" },
-      "defaultClientScopes": ["openid", "profile", "email", "yardsoft-roles"]
+      "redirectUris": [
+        "/auth/callback",
+        "/"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "+",
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
     }
   ]
 }
