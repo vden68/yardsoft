@@ -12,6 +12,11 @@
 | `services/portal` | публичный сайт-витрина (SEO) | без входа | http://portal.localhost |
 | Keycloak | вход (SSO) | — | http://auth.localhost |
 
+## Документация
+
+Оглавление платформы — [docs/index.md](docs/index.md): архитектура, ссылки на документацию сервисов,
+развёртывание, разработка и эксплуатация. Журнал изменений документации — [docs/log.md](docs/log.md).
+
 ## Быстрый старт (dev)
 
 ```bash
