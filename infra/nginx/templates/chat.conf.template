@@ -1,0 +1,17 @@
+server {
+    listen 80;
+    server_name chat.${BASE_DOMAIN};
+
+    location / {
+        proxy_pass http://chat:8000;
+        include /etc/nginx/snippets/proxy.conf;
+    }
+
+    location /ws {
+        proxy_pass http://chat:8000;
+        include /etc/nginx/snippets/proxy.conf;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 1h;
+    }
+}

@@ -1,0 +1,17 @@
+name: home
+
+on:
+  push:
+    branches: [main]
+    paths: ["services/home/**", "ruff.toml", ".github/workflows/home.yml", ".github/workflows/service.yml"]
+  pull_request:
+    paths: ["services/home/**", "ruff.toml", ".github/workflows/home.yml", ".github/workflows/service.yml"]
+
+jobs:
+  home:
+    uses: ./.github/workflows/service.yml
+    with:
+      service: home
+    permissions:
+      contents: read
+      packages: write

@@ -1,0 +1,84 @@
+# Надстройка для разработки: локальный postgres, живой код с автоперезагрузкой, keycloak в dev-режиме.
+
+x-dev-service: &dev-service
+  restart: "no"
+  depends_on:
+    postgres:
+      condition: service_healthy
+    keycloak:
+      condition: service_started
+  environment:
+    # Код из bind mount важнее установленного в образ пакета.
+    PYTHONPATH: /app/src
+
+services:
+  admin:
+    <<: *dev-service
+    command: ["uvicorn", "admin.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    volumes:
+      - ./services/admin/src:/app/src
+      - ./services/admin/migrations:/app/migrations
+
+  home:
+    <<: *dev-service
+    command: ["uvicorn", "home.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    volumes:
+      - ./services/home/src:/app/src
+      - ./services/home/migrations:/app/migrations
+
+  office:
+    <<: *dev-service
+    command: ["uvicorn", "office.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    volumes:
+      - ./services/office/src:/app/src
+      - ./services/office/migrations:/app/migrations
+
+  chat:
+    <<: *dev-service
+    command: ["uvicorn", "chat.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    volumes:
+      - ./services/chat/src:/app/src
+      - ./services/chat/migrations:/app/migrations
+
+  portal:
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PYTHONPATH: /app/src
+    command: ["uvicorn", "portal.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    volumes:
+      - ./services/portal/src:/app/src
+      - ./services/portal/migrations:/app/migrations
+
+  keycloak:
+    restart: "no"
+    command: ["start-dev", "--import-realm"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./infra/keycloak/dev/yardsoft-users-0.json:/opt/keycloak/data/import/yardsoft-users-0.json:ro
+
+  nginx:
+    restart: "no"
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:

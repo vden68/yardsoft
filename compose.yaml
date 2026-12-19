@@ -1,0 +1,111 @@
+# Базовая конфигурация (прод и dev). Postgres внешний: задаётся через DB_HOST.
+# Dev: docker compose -f compose.yaml -f compose.dev.yaml up  (или `make dev`)
+
+x-service: &service
+  restart: unless-stopped
+  depends_on:
+    - keycloak
+
+x-service-env: &service-env
+  OIDC_ISSUER: ${PUBLIC_SCHEME:?}://auth.${BASE_DOMAIN:?}/realms/yardsoft
+  SESSION_HTTPS_ONLY: ${SESSION_HTTPS_ONLY:-false}
+
+services:
+  admin:
+    <<: *service
+    build: ./services/admin
+    image: ${IMAGE_PREFIX:-ghcr.io/yardsoft/yardsoft}-admin:${TAG:-latest}
+    environment:
+      <<: *service-env
+      SECRET_KEY: ${ADMIN_SECRET_KEY:?}
+      DATABASE_URL: postgresql+asyncpg://admin:${ADMIN_DB_PASSWORD:?}@${DB_HOST:?}:${DB_PORT:-5432}/admin
+      OIDC_CLIENT_SECRET: ${ADMIN_OIDC_SECRET:?}
+
+  home:
+    <<: *service
+    build: ./services/home
+    image: ${IMAGE_PREFIX:-ghcr.io/yardsoft/yardsoft}-home:${TAG:-latest}
+    environment:
+      <<: *service-env
+      SECRET_KEY: ${HOME_SECRET_KEY:?}
+      DATABASE_URL: postgresql+asyncpg://home:${HOME_DB_PASSWORD:?}@${DB_HOST:?}:${DB_PORT:-5432}/home
+      OIDC_CLIENT_SECRET: ${HOME_OIDC_SECRET:?}
+
+  office:
+    <<: *service
+    build: ./services/office
+    image: ${IMAGE_PREFIX:-ghcr.io/yardsoft/yardsoft}-office:${TAG:-latest}
+    environment:
+      <<: *service-env
+      SECRET_KEY: ${OFFICE_SECRET_KEY:?}
+      DATABASE_URL: postgresql+asyncpg://office:${OFFICE_DB_PASSWORD:?}@${DB_HOST:?}:${DB_PORT:-5432}/office
+      OIDC_CLIENT_SECRET: ${OFFICE_OIDC_SECRET:?}
+
+  chat:
+    <<: *service
+    build: ./services/chat
+    image: ${IMAGE_PREFIX:-ghcr.io/yardsoft/yardsoft}-chat:${TAG:-latest}
+    environment:
+      <<: *service-env
+      SECRET_KEY: ${CHAT_SECRET_KEY:?}
+      DATABASE_URL: postgresql+asyncpg://chat:${CHAT_DB_PASSWORD:?}@${DB_HOST:?}:${DB_PORT:-5432}/chat
+      OIDC_CLIENT_SECRET: ${CHAT_OIDC_SECRET:?}
+
+  portal:
+    build: ./services/portal
+    image: ${IMAGE_PREFIX:-ghcr.io/yardsoft/yardsoft}-portal:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://portal:${PORTAL_DB_PASSWORD:?}@${DB_HOST:?}:${DB_PORT:-5432}/portal
+      PUBLIC_URL: ${PUBLIC_SCHEME}://portal.${BASE_DOMAIN}
+      HOME_URL: ${PUBLIC_SCHEME}://home.${BASE_DOMAIN}
+      ALLOW_INDEXING: ${PORTAL_ALLOW_INDEXING:-false}
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    restart: unless-stopped
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://${DB_HOST:?}:${DB_PORT:-5432}/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      KC_HOSTNAME: ${PUBLIC_SCHEME}://auth.${BASE_DOMAIN}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      # Подставляются в infra/keycloak/realm/*.json при импорте.
+      PUBLIC_SCHEME: ${PUBLIC_SCHEME}
+      BASE_DOMAIN: ${BASE_DOMAIN}
+      ADMIN_OIDC_SECRET: ${ADMIN_OIDC_SECRET}
+      HOME_OIDC_SECRET: ${HOME_OIDC_SECRET}
+      OFFICE_OIDC_SECRET: ${OFFICE_OIDC_SECRET}
+      CHAT_OIDC_SECRET: ${CHAT_OIDC_SECRET}
+    volumes:
+      - ./infra/keycloak/realm/yardsoft-realm.json:/opt/keycloak/data/import/yardsoft-realm.json:ro
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    environment:
+      BASE_DOMAIN: ${BASE_DOMAIN}
+    volumes:
+      - ./infra/nginx/templates:/etc/nginx/templates:ro
+      - ./infra/nginx/snippets:/etc/nginx/snippets:ro
+      - ${ADMIN_ACCESS_FILE:-./infra/nginx/admin-access.dev.conf}:/etc/nginx/admin-access.conf:ro
+    depends_on:
+      - admin
+      - home
+      - office
+      - chat
+      - portal
+      - keycloak
+    networks:
+      default:
+        # Сервисы ходят к Keycloak по тому же адресу, что и браузер, — иначе не совпадёт issuer токена.
+        aliases:
+          - auth.${BASE_DOMAIN}

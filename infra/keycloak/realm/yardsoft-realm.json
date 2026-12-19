@@ -1,0 +1,108 @@
+{
+  "realm": "yardsoft",
+  "enabled": true,
+  "displayName": "Yardsoft",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["ru", "en"],
+  "defaultLocale": "ru",
+  "loginWithEmailAllowed": true,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": true,
+  "sslRequired": "external",
+  "roles": {
+    "realm": [
+      { "name": "platform-admin", "description": "Разработчики и владельцы платформы" },
+      { "name": "board", "description": "Правление / администрация посёлка" },
+      { "name": "resident", "description": "Житель / садовод" }
+    ]
+  },
+  "clientScopes": [
+    {
+      "name": "yardsoft-roles",
+      "description": "Realm roles in the 'roles' claim",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "false" },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "admin",
+      "name": "Супер-админка",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${ADMIN_OIDC_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "${PUBLIC_SCHEME}://admin.${BASE_DOMAIN}",
+      "baseUrl": "/",
+      "redirectUris": ["/auth/callback", "/"],
+      "webOrigins": ["+"],
+      "attributes": { "post.logout.redirect.uris": "+", "pkce.code.challenge.method": "S256" },
+      "defaultClientScopes": ["openid", "profile", "email", "yardsoft-roles"]
+    },
+    {
+      "clientId": "home",
+      "name": "Кабинет жителя",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${HOME_OIDC_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "${PUBLIC_SCHEME}://home.${BASE_DOMAIN}",
+      "baseUrl": "/",
+      "redirectUris": ["/auth/callback", "/"],
+      "webOrigins": ["+"],
+      "attributes": { "post.logout.redirect.uris": "+", "pkce.code.challenge.method": "S256" },
+      "defaultClientScopes": ["openid", "profile", "email", "yardsoft-roles"]
+    },
+    {
+      "clientId": "office",
+      "name": "Кабинет правления",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${OFFICE_OIDC_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "${PUBLIC_SCHEME}://office.${BASE_DOMAIN}",
+      "baseUrl": "/",
+      "redirectUris": ["/auth/callback", "/"],
+      "webOrigins": ["+"],
+      "attributes": { "post.logout.redirect.uris": "+", "pkce.code.challenge.method": "S256" },
+      "defaultClientScopes": ["openid", "profile", "email", "yardsoft-roles"]
+    },
+    {
+      "clientId": "chat",
+      "name": "Чат посёлка",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${CHAT_OIDC_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "${PUBLIC_SCHEME}://chat.${BASE_DOMAIN}",
+      "baseUrl": "/",
+      "redirectUris": ["/auth/callback", "/"],
+      "webOrigins": ["+"],
+      "attributes": { "post.logout.redirect.uris": "+", "pkce.code.challenge.method": "S256" },
+      "defaultClientScopes": ["openid", "profile", "email", "yardsoft-roles"]
+    }
+  ]
+}

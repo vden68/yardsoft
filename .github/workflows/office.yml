@@ -1,0 +1,17 @@
+name: office
+
+on:
+  push:
+    branches: [main]
+    paths: ["services/office/**", "ruff.toml", ".github/workflows/office.yml", ".github/workflows/service.yml"]
+  pull_request:
+    paths: ["services/office/**", "ruff.toml", ".github/workflows/office.yml", ".github/workflows/service.yml"]
+
+jobs:
+  office:
+    uses: ./.github/workflows/service.yml
+    with:
+      service: office
+    permissions:
+      contents: read
+      packages: write

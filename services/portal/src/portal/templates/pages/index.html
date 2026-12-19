@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="py-5 bg-body-tertiary">
+    <div class="container">
+      <h1 class="display-5 mb-3">{{ title }}</h1>
+      <p class="lead text-body-secondary">{{ description }}</p>
+    </div>
+  </section>
+  <section class="container py-5">
+    <div class="row g-4">
+      <div class="col-md-4"><h2 class="h5">О посёлке</h2><p>Расположение, инфраструктура, правила.</p></div>
+      <div class="col-md-4"><h2 class="h5">Участки в продаже</h2><p>Свободные участки и контакты.</p></div>
+      <div class="col-md-4"><h2 class="h5">Новости</h2><p>События и объявления посёлка.</p></div>
+    </div>
+  </section>
+{% endblock %}

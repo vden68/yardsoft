@@ -1,0 +1,12 @@
+# Схема, которую видит пользователь: от TLS-терминатора перед nginx, иначе собственная.
+map $http_x_forwarded_proto $public_scheme {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+# Запросы на неизвестные хосты отбрасываются.
+server {
+    listen 80 default_server;
+    server_name _;
+    return 444;
+}

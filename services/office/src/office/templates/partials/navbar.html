@@ -1,0 +1,11 @@
+<nav class="navbar navbar-expand bg-body-tertiary border-bottom">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('index') }}">{{ title }}</a>
+    {% if user %}
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-body-secondary">{{ user.name }}</span>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('logout') }}">Выйти</a>
+      </div>
+    {% endif %}
+  </div>
+</nav>

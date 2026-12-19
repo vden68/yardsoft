@@ -1,0 +1,60 @@
+# Yardsoft
+
+Платформа для коттеджных посёлков и СНТ. Монорепозиторий из независимых сервисов
+(FastAPI + Jinja2 + Bootstrap), у каждого свои зависимости, `uv.lock`, БД, миграции и Docker-образ.
+
+| Сервис | Назначение | Роль Keycloak | Dev-адрес |
+|---|---|---|---|
+| `services/admin` | супер-админка платформы | `platform-admin` | http://admin.localhost |
+| `services/home` | кабинет жителя / садовода | `resident` | http://home.localhost |
+| `services/office` | кабинет правления КП/СНТ | `board` | http://office.localhost |
+| `services/chat` | чат посёлка (WebSocket) | `resident`, `board` | http://chat.localhost |
+| `services/portal` | публичный сайт-витрина (SEO) | без входа | http://portal.localhost |
+| Keycloak | вход (SSO) | — | http://auth.localhost |
+
+## Быстрый старт (dev)
+
+```bash
+make dev           # создаст .env, соберёт и поднимет postgres, keycloak, nginx и сервисы
+make migrate-all   # миграции всех сервисов
+```
+
+`*.localhost` браузеры сами направляют на 127.0.0.1 — правка `/etc/hosts` не нужна.
+Тестовые пользователи (пароль `dev`): `dev-admin`, `chairman`, `resident`.
+Консоль Keycloak: http://auth.localhost/admin (admin / admin).
+
+Код сервисов смонтирован в контейнеры, uvicorn перезапускается при изменениях.
+`make help` — остальные команды.
+
+## Структура
+
+```
+compose.yaml         базовая конфигурация (прод): сервисы, keycloak, nginx; Postgres внешний
+compose.dev.yaml     dev-надстройка: postgres, bind mount, --reload, тестовые пользователи
+services/<name>/     независимый сервис: Dockerfile, pyproject.toml, uv.lock, migrations/, src/, tests/
+infra/nginx/         поддомены <service>.${BASE_DOMAIN} → контейнеры; голый домен и www → 301 на portal
+infra/keycloak/      realm yardsoft (клиенты, роли); dev/ — тестовые пользователи
+infra/postgres/init/ создание БД для dev
+.github/workflows/   CI на сервис (lint, test, образ в GHCR) + проверка compose/nginx
+```
+
+## Прод
+
+1. На внешнем Postgres создать БД и пользователей `admin`, `home`, `office`, `chat`, `portal`, `keycloak`.
+2. В `.env`: `BASE_DOMAIN`, `PUBLIC_SCHEME=https`, `SESSION_HTTPS_ONLY=true`, `DB_HOST`,
+   все пароли и секреты, `ADMIN_ACCESS_FILE` с allowlist для админки, `PORTAL_ALLOW_INDEXING=true`.
+   DNS: поддомены `portal admin home office chat auth`, а также голый домен и `www`
+   (редирект на `portal`).
+3. TLS терминируется перед nginx (или добавьте сертификаты в `infra/nginx`).
+4. `docker compose pull && docker compose up -d`, затем
+   `docker compose exec <service> alembic upgrade head` для каждого сервиса.
+
+Realm импортируется только при первом запуске Keycloak; дальнейшие изменения realm
+вносятся в консоли и экспортируются обратно в `infra/keycloak/realm/`.
+
+## Новый сервис
+
+Скопировать `services/home` (без `.venv`), переименовать пакет в `src/`, поправить `pyproject.toml`,
+`Dockerfile`, `config.py`, `migrations/env.py`; добавить сервис в `compose*.yaml`,
+`infra/nginx/templates`, клиент в realm, БД в `infra/postgres/init`, workflow в `.github/workflows`
+и имя в `SERVICES` в `Makefile`.

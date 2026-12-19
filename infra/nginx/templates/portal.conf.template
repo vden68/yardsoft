@@ -1,0 +1,16 @@
+server {
+    listen 80;
+    server_name portal.${BASE_DOMAIN};
+
+    location / {
+        proxy_pass http://portal:8000;
+        include /etc/nginx/snippets/proxy.conf;
+    }
+}
+
+# Голый домен и www ведут на сайт: одна каноническая версия для поисковиков.
+server {
+    listen 80;
+    server_name ${BASE_DOMAIN} www.${BASE_DOMAIN};
+    return 301 $public_scheme://portal.${BASE_DOMAIN}$request_uri;
+}

@@ -1,0 +1,17 @@
+name: admin
+
+on:
+  push:
+    branches: [main]
+    paths: ["services/admin/**", "ruff.toml", ".github/workflows/admin.yml", ".github/workflows/service.yml"]
+  pull_request:
+    paths: ["services/admin/**", "ruff.toml", ".github/workflows/admin.yml", ".github/workflows/service.yml"]
+
+jobs:
+  admin:
+    uses: ./.github/workflows/service.yml
+    with:
+      service: admin
+    permissions:
+      contents: read
+      packages: write

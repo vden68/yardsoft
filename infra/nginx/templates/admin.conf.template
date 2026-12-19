@@ -1,0 +1,12 @@
+server {
+    listen 80;
+    server_name admin.${BASE_DOMAIN};
+
+    # Второй рубеж поверх роли platform-admin: allowlist IP (см. ADMIN_ACCESS_FILE).
+    include /etc/nginx/admin-access.conf;
+
+    location / {
+        proxy_pass http://admin:8000;
+        include /etc/nginx/snippets/proxy.conf;
+    }
+}

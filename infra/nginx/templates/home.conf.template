@@ -1,0 +1,9 @@
+server {
+    listen 80;
+    server_name home.${BASE_DOMAIN};
+
+    location / {
+        proxy_pass http://home:8000;
+        include /etc/nginx/snippets/proxy.conf;
+    }
+}

@@ -1,0 +1,17 @@
+name: portal
+
+on:
+  push:
+    branches: [main]
+    paths: ["services/portal/**", "ruff.toml", ".github/workflows/portal.yml", ".github/workflows/service.yml"]
+  pull_request:
+    paths: ["services/portal/**", "ruff.toml", ".github/workflows/portal.yml", ".github/workflows/service.yml"]
+
+jobs:
+  portal:
+    uses: ./.github/workflows/service.yml
+    with:
+      service: portal
+    permissions:
+      contents: read
+      packages: write

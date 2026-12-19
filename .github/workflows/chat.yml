@@ -1,0 +1,17 @@
+name: chat
+
+on:
+  push:
+    branches: [main]
+    paths: ["services/chat/**", "ruff.toml", ".github/workflows/chat.yml", ".github/workflows/service.yml"]
+  pull_request:
+    paths: ["services/chat/**", "ruff.toml", ".github/workflows/chat.yml", ".github/workflows/service.yml"]
+
+jobs:
+  chat:
+    uses: ./.github/workflows/service.yml
+    with:
+      service: chat
+    permissions:
+      contents: read
+      packages: write

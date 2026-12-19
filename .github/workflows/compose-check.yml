@@ -1,0 +1,26 @@
+name: compose-check
+
+on:
+  push:
+    branches: [main]
+    paths: ["compose*.yaml", ".env.example", "infra/**", ".github/workflows/compose-check.yml"]
+  pull_request:
+    paths: ["compose*.yaml", ".env.example", "infra/**", ".github/workflows/compose-check.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose config -q
+      - run: docker compose -f compose.yaml -f compose.dev.yaml config -q
+      - name: nginx -t
+        run: |
+          docker run --rm --add-host admin:127.0.0.1 --add-host home:127.0.0.1 \
+            --add-host office:127.0.0.1 --add-host chat:127.0.0.1 --add-host portal:127.0.0.1 --add-host keycloak:127.0.0.1 \
+            -e BASE_DOMAIN=localhost \
+            -v "$PWD/infra/nginx/templates:/etc/nginx/templates:ro" \
+            -v "$PWD/infra/nginx/snippets:/etc/nginx/snippets:ro" \
+            -v "$PWD/infra/nginx/admin-access.dev.conf:/etc/nginx/admin-access.conf:ro" \
+            nginx:1.27-alpine sh -c '/docker-entrypoint.sh nginx -t'
